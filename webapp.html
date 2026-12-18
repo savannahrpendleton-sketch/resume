@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A small music vocabulary puzzle.">
+    <title>Soundcheck | Music Word Puzzle</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #193449;
+            --muted: #58707b;
+            --paper: #fffdf8;
+            --sea: #176b70;
+            --sea-dark: #104c55;
+            --sand: #f1c979;
+            --line: #d8e3df;
+            --success: #24643e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 85% 5%, rgba(241, 201, 121, 0.3), transparent 25rem),
+                linear-gradient(160deg, #eaf3ef, #f8f4eb 60%, #e2eeeb);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+        }
+
+        .site-nav {
+            padding: 1rem 1.5rem;
+            background: var(--ink);
+        }
+
+        .site-nav a {
+            color: #fffdf8;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .site-nav a:hover,
+        .site-nav a:focus {
+            color: var(--sand);
+        }
+
+        main {
+            width: min(100% - 2rem, 680px);
+            margin: 3rem auto;
+        }
+
+        .game-card {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--paper);
+            box-shadow: 0 18px 48px rgba(25, 52, 73, 0.12);
+        }
+
+        .card-header {
+            padding: clamp(1.5rem, 6vw, 2.75rem);
+            color: white;
+            background: linear-gradient(125deg, var(--sea-dark), var(--sea));
+        }
+
+        .eyebrow {
+            margin: 0 0 0.5rem;
+            color: var(--sand);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2 {
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.4rem, 9vw, 4rem);
+            font-weight: 500;
+            letter-spacing: -0.045em;
+            line-height: 1.05;
+        }
+
+        .card-header p:last-child {
+            max-width: 470px;
+            margin: 1rem 0 0;
+            color: #e4f0ed;
+        }
+
+        .game-content {
+            padding: clamp(1.5rem, 6vw, 2.75rem);
+        }
+
+        .clue-label {
+            margin: 0 0 0.5rem;
+            color: var(--sea-dark);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .clue-box {
+            min-height: 112px;
+            padding: 1.25rem;
+            border-left: 4px solid var(--sand);
+            border-radius: 0 10px 10px 0;
+            background: #f3f7f3;
+        }
+
+        .clue-box h2 {
+            margin: 0 0 0.35rem;
+            font-size: 1.35rem;
+            font-weight: 500;
+        }
+
+        .clue-box p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .round-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1rem 0 1.75rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .round-info strong {
+            color: var(--ink);
+        }
+
+        form {
+            display: flex;
+            gap: 0.7rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.45rem;
+            font-weight: 700;
+        }
+
+        .input-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+
+        input {
+            width: 100%;
+            min-height: 48px;
+            padding: 0.7rem 0.85rem;
+            border: 1px solid #9aada9;
+            border-radius: 7px;
+            color: var(--ink);
+            background: white;
+            font: inherit;
+        }
+
+        input:focus {
+            border-color: var(--sea);
+            outline: 3px solid rgba(23, 107, 112, 0.2);
+        }
+
+        button {
+            min-height: 48px;
+            padding: 0.7rem 1.15rem;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            background: var(--sea-dark);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled),
+        button:focus-visible {
+            background: var(--sea);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .feedback {
+            min-height: 3.2rem;
+            margin: 1rem 0 0;
+            padding: 0.75rem 0.9rem;
+            border-radius: 7px;
+            color: var(--muted);
+            background: #f3f5f2;
+        }
+
+        .feedback.is-success {
+            color: var(--success);
+            background: #e9f4e9;
+        }
+
+        .feedback.is-error {
+            color: #8a3d2c;
+            background: #fbefea;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .actions p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .new-round {
+            border: 1px solid var(--sea-dark);
+            color: var(--sea-dark);
+            background: transparent;
+        }
+
+        .new-round:hover:not(:disabled),
+        .new-round:focus-visible {
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            main {
+                margin: 1.25rem auto;
+            }
+
+            form {
+                flex-direction: column;
+            }
+
+            form button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html">← Back to Savannah's site</a>
+    </nav>
+
+    <main>
+        <section class="game-card" aria-labelledby="game-title">
+            <header class="card-header">
+                <p class="eyebrow">A music vocabulary puzzle</p>
+                <h1 id="game-title">Soundcheck</h1>
+                <p>Use the clues to uncover a music term. Each guess reveals another hint; no color-coded letter grid required.</p>
+            </header>
+
+            <div class="game-content">
+                <p class="clue-label">Your opening clue</p>
+                <div class="clue-box" aria-live="polite">
+                    <h2 id="term-length">Mystery term</h2>
+                    <p id="clue-text"></p>
+                </div>
+
+                <div class="round-info">
+                    <span>Guesses left: <strong id="guesses-left">6</strong></span>
+                    <span>Clues revealed: <strong id="clues-used">1</strong></span>
+                </div>
+
+                <form id="guess-form">
+                    <div class="input-wrap">
+                        <label for="guess-input">Your music-term guess</label>
+                        <input id="guess-input" name="guess" type="text" autocomplete="off" autocapitalize="characters" maxlength="24" required>
+                    </div>
+                    <button id="submit-guess" type="submit">Check guess</button>
+                </form>
+
+                <p class="feedback" id="feedback" role="status" aria-live="polite">Type a term and submit your guess.</p>
+
+                <div class="actions">
+                    <p>Wrong guess? A new clue will help you tune in.</p>
+                    <button class="new-round" id="new-round" type="button">New sound</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const terms = [
+            {
+                answer: "HARMONY",
+                clues: [
+                    "This musical idea describes notes working well together.",
+                    "It often supports a melody with chords.",
+                    "Singers may create it by performing different notes at once."
+                ]
+            },
+            {
+                answer: "RHYTHM",
+                clues: [
+                    "This helps organize sounds and silence through time.",
+                    "You might tap your foot along with it.",
+                    "Drums and percussion often make it especially clear."
+                ]
+            },
+            {
+                answer: "MELODY",
+                clues: [
+                    "This is a sequence of musical notes that listeners can follow.",
+                    "People often hum or whistle it after a song ends.",
+                    "It is sometimes called the tune."
+                ]
+            },
+            {
+                answer: "SONATA",
+                clues: [
+                    "This is a kind of instrumental musical composition.",
+                    "It is often written for a solo instrument or a small group.",
+                    "The name comes from an Italian word meaning 'to sound'."
+                ]
+            },
+            {
+                answer: "TEMPO",
+                clues: [
+                    "This describes how quickly or slowly music moves.",
+                    "A conductor may indicate it at the start of a piece.",
+                    "It can be measured in beats per minute."
+                ]
+            }
+        ];
+
+        const form = document.getElementById("guess-form");
+        const input = document.getElementById("guess-input");
+        const feedback = document.getElementById("feedback");
+        const clueText = document.getElementById("clue-text");
+        const termLength = document.getElementById("term-length");
+        const guessesLeft = document.getElementById("guesses-left");
+        const cluesUsed = document.getElementById("clues-used");
+        const submitButton = document.getElementById("submit-guess");
+        let currentTerm;
+        let guesses = 6;
+        let revealedClues = 1;
+        let finished = false;
+
+        function startRound() {
+            const previousAnswer = currentTerm && currentTerm.answer;
+            const choices = terms.filter((term) => term.answer !== previousAnswer);
+            currentTerm = choices[Math.floor(Math.random() * choices.length)];
+            guesses = 6;
+            revealedClues = 1;
+            finished = false;
+            termLength.textContent = `${currentTerm.answer.length}-letter music term`;
+            clueText.textContent = currentTerm.clues[0];
+            guessesLeft.textContent = guesses;
+            cluesUsed.textContent = revealedClues;
+            feedback.textContent = "Type a term and submit your guess.";
+            feedback.className = "feedback";
+            input.disabled = false;
+            submitButton.disabled = false;
+            input.value = "";
+            input.focus();
+        }
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            if (finished) return;
+
+            const guess = input.value.trim().toUpperCase();
+            if (!guess) {
+                feedback.textContent = "Enter a guess first.";
+                feedback.className = "feedback is-error";
+                input.focus();
+                return;
+            }
+
+            if (guess === currentTerm.answer) {
+                finished = true;
+                feedback.textContent = `That's it — ${currentTerm.answer} is the answer. Nice listening!`;
+                feedback.className = "feedback is-success";
+                input.disabled = true;
+                submitButton.disabled = true;
+                return;
+            }
+
+            guesses -= 1;
+            guessesLeft.textContent = guesses;
+
+            if (guesses === 0) {
+                finished = true;
+                feedback.textContent = `Round over. The music term was ${currentTerm.answer}. Start a new sound to play again.`;
+                feedback.className = "feedback is-error";
+                input.disabled = true;
+                submitButton.disabled = true;
+                return;
+            }
+
+            revealedClues = Math.min(revealedClues + 1, currentTerm.clues.length);
+            clueText.textContent = currentTerm.clues[revealedClues - 1];
+            cluesUsed.textContent = revealedClues;
+            feedback.textContent = "Not quite. Read the next clue and give it another try.";
+            feedback.className = "feedback";
+            input.value = "";
+            input.focus();
+        });
+
+        document.getElementById("new-round").addEventListener("click", startRound);
+        startRound();
+    </script>
+</body>
+</html>
